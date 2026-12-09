@@ -3,7 +3,7 @@
  * Plugin Name:       Be API - WP Rocket config
  * Plugin URI:        https://github.com/BeAPI/bea-plugin-defaults
  * Description:       Default options for WP Rocket (caching, minification, preload, etc.).
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 5.9
  * Requires PHP:      7.4
  * Author:            BeAPI
@@ -58,9 +58,16 @@ add_filter( 'pre_get_rocket_option_async_css', '__return_true' );
  * or manual) so the critical CSS is generated correctly, and disable async CSS
  * (pre_get_rocket_option_async_css) when using this feature.
  *
+ * Hooked at PHP_INT_MAX: WP Rocket hooks disable_russ_on_wrong_license() on the same
+ * filter at priority 10, after mu-plugins load, and returns null with a valid licence
+ * (its RapidLoad and Perfmatters compatibility callbacks also return null when those
+ * plugins are inactive). At priority 10, that null discarded this value and the
+ * database option enabled RUCSS, which drops rules for classes added by JavaScript
+ * (e.g. WP Grid Builder's .wpgb-select-sr-only) and breaks the facets.
+ *
  * @see https://docs.wp-rocket.me/article/1529-remove-unused-css
  */
-add_filter( 'pre_get_rocket_option_remove_unused_css', '__return_zero' );
+add_filter( 'pre_get_rocket_option_remove_unused_css', '__return_zero', PHP_INT_MAX );
 
 /**
  * Minify CSS files to reduce size and number of requests.
