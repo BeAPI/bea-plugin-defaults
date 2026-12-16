@@ -52,8 +52,10 @@ function wp_headers( array $headers ): array {
 
 	/*
 	 * CSP violation reporting is not handled here: GlitchTip for WordPress (0.3.0 and later) adds
-	 * "report-uri" to this policy when WP_GLITCHTIP_SECURITY_HEADER_ENDPOINT is set. Do not add
-	 * "report-to": Chrome would ignore "report-uri" and GlitchTip rejects Reporting API payloads.
+	 * "report-uri" to this policy, enforced or report-only, when WP_GLITCHTIP_SECURITY_HEADER_ENDPOINT
+	 * is set. Do not add "report-uri" or "report-to" here: the plugin replaces both.
+	 *
+	 * Without that plugin (project still on Sentry), no report is sent: keep version 1.1.0 of this file.
 	 */
 
 	/**
