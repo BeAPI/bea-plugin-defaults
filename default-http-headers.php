@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: BeAPI Default - HTTP Headers
-Version: 1.1.0
+Version: 1.2.0
 Plugin URI: https://beapi.fr
 Description: Add custom http headers (CP, CSP, ....)
 Author: Be API
@@ -47,44 +47,16 @@ function wp_headers( array $headers ): array {
 		return $headers;
 	}
 
-	$csp            = get_csp_headers();
-	$has_report_url = defined( 'WP_SENTRY_SECURITY_HEADER_ENDPOINT' ) && ! empty( WP_SENTRY_SECURITY_HEADER_ENDPOINT );
-	$report_only    = defined( 'CSP_REPORT_ONLY' ) && CSP_REPORT_ONLY;
+	$csp         = get_csp_headers();
+	$report_only = defined( 'CSP_REPORT_ONLY' ) && CSP_REPORT_ONLY;
 
-	if ( $report_only && $has_report_url ) {
-		$report_url = WP_SENTRY_SECURITY_HEADER_ENDPOINT;
-		// include env name in the URL if available.
-		if ( defined( 'WP_SENTRY_ENV' ) && ! empty( WP_SENTRY_ENV ) ) {
-			$report_url = add_query_arg( [ 'sentry_environment' => WP_SENTRY_ENV ], $report_url );
-		}
-
-		/**
-		 * Setup CSP violation reporting.
-		 *
-		 * @see https://docs.sentry.io/platforms/go/security-policy-reporting/#content-security-policy Sentry documentation on setting the CSP reporting.
-		 */
-		// CSP directives use for reporting CSP violations.
-		$csp['report-to'] = [ 'csp-endpoint' ];
-
-		// Deprecated CSP directive for reporting, kept for compatibility with old browsers.
-		$csp['report-uri'] = [ $report_url ];
-
-		// Include reporting endpoint domain to the list of allowed host
-		$csp['connect-src'][] = wp_parse_url( $report_url, PHP_URL_HOST );
-
-		// Additional headers required by the "report-to" CSP directive.
-		$headers['Report-To']           = wp_json_encode(
-			[
-				'group'     => 'csp-endpoint',
-				'max_age'   => 10886400,
-				'endpoints' => [
-					'url'                => $report_url,
-					'include_subdomains' => true,
-				],
-			]
-		);
-		$headers['Reporting-Endpoints'] = sprintf( 'csp-endpoint="%s"', $report_url );
-	}
+	/*
+	 * CSP violation reporting is not handled here: GlitchTip for WordPress (0.3.0 and later) adds
+	 * "report-uri" to this policy, enforced or report-only, when WP_GLITCHTIP_SECURITY_HEADER_ENDPOINT
+	 * is set. Do not add "report-uri" or "report-to" here: the plugin replaces both.
+	 *
+	 * Without that plugin (project still on Sentry), no report is sent: keep version 1.1.0 of this file.
+	 */
 
 	/**
 	 * We rely on the CSP_REPORT_ONLY .env value to decide whether we apply the CSP or just report the errors
